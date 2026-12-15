@@ -62,6 +62,7 @@ main{padding:20px 16px 60px}
 .fc:hover .ed,.fc:focus-within .ed{opacity:1}
 .fc .ed button{width:34px;height:34px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:.6em;line-height:1}
 .fc.flip .ed{display:none}
+.stat{font-size:.65em;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14)}.stat::before{content:"● ";color:#ffb4a8}.stat.on::before{color:#5ee07f}
 .empty{color:var(--mute)}
 .credit{color:var(--mute);font-size:.65em;text-align:center;margin-top:30px}.credit a{color:inherit}
 @media (prefers-reduced-motion:reduce){.fc .in{transition:none}}
@@ -70,7 +71,7 @@ main{padding:20px 16px 60px}
 <body>
 <header><div class="wrap">
  <div class="top"><h1><a href="#">English <b>classes</b></a></h1>
-  <span class="zgrp"><span class="zl">Zoom</span><button id="zm" aria-label="Smaller">−</button><button id="zp" aria-label="Bigger">+</button></span></div>
+  <span class="stat off" id="stat">Only on this computer</span><span class="zgrp"><span class="zl">Zoom</span><button id="zm" aria-label="Smaller">−</button><button id="zp" aria-label="Bigger">+</button></span></div>
  <nav id="nav"></nav>
 </div></header>
 <main><div class="wrap" id="page"></div></main>
@@ -90,11 +91,26 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 
-/* ---------- vocabulary bank: saved in this browser (localStorage), one list per class ---------- */
+/* ---------- vocabulary bank ----------
+   Online: Firebase rooms/<code>/vocab/<class id>/<word id> = {d, en, ca, t}. The code comes from the link (?c=...),
+   is remembered on this computer and is never written in this public repository.
+   A copy is kept in localStorage (key vocab/<class id>), so the page also works offline or without the code. */
+const FB_CONFIG={apiKey:"AIzaSyAh7l7LNpQvmAoWPP3N5hvwW3b5bFHd9AI",authDomain:"english-martin.firebaseapp.com",databaseURL:"https://english-martin-default-rtdb.europe-west1.firebasedatabase.app",projectId:"english-martin",storageBucket:"english-martin.firebasestorage.app",messagingSenderId:"44798018410",appId:"1:44798018410:web:da0d1b3c12a9bf6f0c5b13"};
+const FBV="10.12.2";
+const qc=(new URLSearchParams(location.search).get('c')||'').replace(/[^A-Za-z0-9]/g,'');
+if(qc.length>=24)ls.set('room',qc);
+const ROOM=ls.get('room','');
 const KEY=id=>'vocab/'+id;
 const words=id=>{try{return JSON.parse(ls.get(KEY(id),'[]'))}catch(e){return []}};
-const save=(id,w)=>ls.set(KEY(id),JSON.stringify(w));
+const keep=(id,w)=>ls.set(KEY(id),JSON.stringify(w.sort((a,b)=>(a.t||0)-(b.t||0))));
+let FB=null,online=false;
+const fbSet=(cid,x)=>FB&&FB.D.set(FB.D.ref(FB.db,`rooms/${ROOM}/vocab/${cid}/${x.id}`),x?{d:x.d,en:x.en,ca:x.ca||'',t:x.t||Date.now()}:null).catch(e=>setStat('Not saved online: '+e.message,false));
+const fbDel=(cid,wid)=>FB&&FB.D.remove(FB.D.ref(FB.db,`rooms/${ROOM}/vocab/${cid}/${wid}`)).catch(e=>setStat('Not deleted online: '+e.message,false));
+/* every change goes through here: local copy + Firebase */
+const putWord=(cid,x)=>{const w=words(cid).filter(y=>y.id!==x.id);w.push(x);keep(cid,w);fbSet(cid,x)};
+const delWord=(cid,wid)=>{keep(cid,words(cid).filter(y=>y.id!==wid));fbDel(cid,wid)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const setStat=(t,ok)=>{const s=$('#stat');if(s){s.textContent=t;s.className='stat '+(ok?'on':'off')}};
 
 function home(){return `<h2 class="ptitle" style="color:var(--teal)">My classes</h2><p class="pdate">${fmtDate(today())}</p><div class="classes">${CLASSES.map(c=>{const w=words(c.id),last=w.map(x=>x.d).sort().pop();
  return `<a class="cls" href="#${c.id}" style="--cc:${c.color}"><span class="emo">${c.img.map(img).join('')}</span><span class="nm">${esc(c.name)}</span><span class="meta"><b>${w.length}</b> word${w.length===1?'':'s'} in the vocabulary bank</span>${last?`<span class="meta">Last class: ${fmtDate(last)}</span>`:''}</a>`}).join('')}</div>`}
@@ -105,7 +121,7 @@ function classPage(c){const w=words(c.id),days=[...new Set(w.map(x=>x.d))].sort(
  <form class="add" id="add"><label class="d">Class date<input type="date" id="fd" value="${esc(lastDate||today())}" required></label>
  <label>English<input id="fen" autocomplete="off" required placeholder="e.g. to try on"></label>
  <label>Català<input id="fca" autocomplete="off" lang="ca" placeholder="p. ex. emprovar-se"></label>
- <button class="btn" type="submit">Add</button><p class="msg" id="msg">Press Enter to add. The words are saved on this computer: make a backup now and then.</p></form>
+ <button class="btn" type="submit">Add</button><p class="msg" id="msg">Press Enter to add.${ROOM?'':' Not connected: the words are saved only on this computer. Open the page with your private link to save them online.'}</p></form>
  <div class="bar"><span class="n">${w.length} word${w.length===1?'':'s'}</span>
  <button class="btn lite ${flipAll?'on':''}" id="flipall">${flipAll?'Show English':'Show Català'}</button>
  <button class="btn lite" id="exp">Download backup</button><button class="btn lite" id="imp">Import backup</button></div>
@@ -118,13 +134,13 @@ function render(){const c=route();
  $('#page').innerHTML=(c?classPage(c):home())+`<p class="credit">Illustrations: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> (CC BY-SA 4.0)</p>`;
  if(c){const f=$('#add');f.onsubmit=e=>{e.preventDefault();const en=$('#fen').value.trim(),ca=$('#fca').value.trim(),d=$('#fd').value||today();if(!en)return;
   const w=words(c.id);if(w.some(x=>x.d===d&&x.en.toLowerCase()===en.toLowerCase())){$('#msg').textContent=`“${en}” is already in this class.`;return}
-  w.push({id:uid(),d,en,ca,t:Date.now()});save(c.id,w);lastDate=d;render();$('#fen').focus();$('#msg').textContent=`Added: ${en}`}}}
+  putWord(c.id,{id:uid(),d,en,ca,t:Date.now()});lastDate=d;render();$('#fen').focus();$('#msg').textContent=`Added: ${en}`}}}
 addEventListener('hashchange',()=>{flipAll=false;render();scrollTo(0,0)});
 
 document.addEventListener('click',e=>{const t=e.target,c=route();
  const ed=t.closest('[data-edit]'),dl=t.closest('[data-del]');
- if(c&&ed){const w=words(c.id),x=w.find(y=>y.id===ed.dataset.edit);if(!x)return;const en=prompt('English',x.en);if(en===null)return;const ca=prompt('Català',x.ca||'');if(ca===null)return;x.en=en.trim()||x.en;x.ca=ca.trim();save(c.id,w);render();return}
- if(c&&dl){const w=words(c.id),x=w.find(y=>y.id===dl.dataset.del);if(x&&confirm(`Delete “${x.en}”?`)){save(c.id,w.filter(y=>y!==x));render()}return}
+ if(c&&ed){const w=words(c.id),x=w.find(y=>y.id===ed.dataset.edit);if(!x)return;const en=prompt('English',x.en);if(en===null)return;const ca=prompt('Català',x.ca||'');if(ca===null)return;x.en=en.trim()||x.en;x.ca=ca.trim();putWord(c.id,x);render();return}
+ if(c&&dl){const w=words(c.id),x=w.find(y=>y.id===dl.dataset.del);if(x&&confirm(`Delete “${x.en}”?`)){delWord(c.id,x.id);render()}return}
  const fc=t.closest('.fc');if(fc){fc.classList.toggle('flip');return}
  if(t.id==='flipall'){flipAll=!flipAll;render();return}
  if(t.id==='exp'){const all={};CLASSES.forEach(x=>all[x.id]=words(x.id));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(all,null,1)],{type:'application/json'}));a.download='vocabulary-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
@@ -132,12 +148,26 @@ document.addEventListener('click',e=>{const t=e.target,c=route();
 document.addEventListener('keydown',e=>{const fc=e.target.closest&&e.target.closest('.fc');if(fc&&(e.key==='Enter'||e.key===' ')&&e.target===fc){e.preventDefault();fc.classList.toggle('flip')}});
 /* import: adds the words of a backup that are not here yet (nothing is deleted) */
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let data;try{data=JSON.parse(await f.text())}catch(_){alert('This file is not a vocabulary backup.');return}
- let n=0;CLASSES.forEach(c=>{const inc=Array.isArray(data[c.id])?data[c.id]:[];if(!inc.length)return;const w=words(c.id),ids=new Set(w.map(x=>x.id));
-  inc.forEach(x=>{if(x&&x.id&&x.en&&x.d&&!ids.has(x.id)){w.push({id:String(x.id),d:String(x.d),en:String(x.en),ca:String(x.ca||''),t:+x.t||Date.now()});n++}});save(c.id,w)});
+ let n=0;CLASSES.forEach(c=>{const inc=Array.isArray(data[c.id])?data[c.id]:[];const ids=new Set(words(c.id).map(x=>x.id));
+  inc.forEach(x=>{if(x&&x.id&&x.en&&x.d&&!ids.has(String(x.id))){putWord(c.id,{id:String(x.id).replace(/[.#$\[\]\/]/g,''),d:String(x.d),en:String(x.en),ca:String(x.ca||''),t:+x.t||Date.now()});n++}})});
  alert(n+' word'+(n===1?'':'s')+' imported.');render()};
 let fs=+ls.get('fs','20');const setFs=()=>document.documentElement.style.setProperty('--fs',fs+'px');setFs();
 $('#zm').onclick=()=>{fs=Math.max(14,fs-2);ls.set('fs',fs);setFs()};$('#zp').onclick=()=>{fs=Math.min(34,fs+2);ls.set('fs',fs);setFs()};
 render();
+/* ---------- connect to Firebase (only with the private code) ---------- */
+(async()=>{if(!ROOM)return;setStat('Connecting…',false);
+ try{const [{initializeApp},D]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-database.js`)]);
+  const db=D.getDatabase(initializeApp(FB_CONFIG));FB={D,db};let first=true;
+  D.onValue(D.ref(db,'.info/connected'),s=>{online=!!s.val();if(!first)setStat(online?'Saved online':'Offline: will save when back',online)});
+  D.onValue(D.ref(db,`rooms/${ROOM}/vocab`),snap=>{const v=snap.val()||{};
+   CLASSES.forEach(c=>{const remote=v[c.id]||{},list=Object.entries(remote).map(([id,x])=>({id,...x}));
+    /* first time: words that are only on this computer go up to Firebase */
+    if(first)words(c.id).forEach(x=>{if(!remote[x.id]){list.push(x);fbSet(c.id,x)}});
+    keep(c.id,list)});
+   first=false;setStat('Saved online',true);
+   const a=document.activeElement,typing=a&&/^(fen|fca|fd)$/.test(a.id);if(!typing)render()},
+   e=>setStat('Cannot connect: '+e.message,false))}
+ catch(e){setStat('Cannot connect: '+e.message,false)}})();
 </script>
 </body>
 </html>
