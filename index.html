@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English classes</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ea,#13201f);--card:light-dark(#fff,#1c2d2c);--ink:light-dark(#1d2a2a,#eef3f1);--mute:light-dark(#5b6766,#a9b8b5);--teal:#0e6e73;--sun:#ffc233;--line:light-dark(#e6dfcf,#2e4442);--fs:20px;--cc:var(--teal)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.6 Lexend,Verdana,sans-serif;letter-spacing:.02em;overflow-x:clip}
+button,input{font:inherit;letter-spacing:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{background:var(--teal);color:#fff;padding:18px 16px 0}
+.wrap{max-width:1000px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:0;font-weight:700;flex:1}
+h1 a{color:inherit;text-decoration:none}h1 b{color:var(--sun)}
+.zgrp{display:inline-flex;align-items:stretch;background:rgba(255,255,255,.14);border-radius:10px;overflow:hidden;font-weight:600}.zgrp .zl{display:inline-flex;align-items:center;padding:0 10px;font-size:.75em}.zgrp button{border:0;border-left:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;min-width:2.4em;min-height:44px}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0 0}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:14px 14px 0 0;background:rgba(255,255,255,.12);font-size:.8em;white-space:nowrap}
+nav a.on{background:var(--bg);color:var(--ink);font-weight:600}
+main{padding:20px 16px 60px}
+.ptitle{font:400 clamp(30px,5vw,44px)/1.05 'Lilita One',Lexend,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--cc);margin:8px 0 4px}
+.pdate{color:var(--mute);font-size:.8em;margin:0 0 18px}
+/* home */
+.classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:10px}
+.cls{display:flex;flex-direction:column;gap:6px;background:var(--card);border:3px solid var(--line);border-top:14px solid var(--cc);border-radius:24px;padding:20px;color:inherit;text-decoration:none}
+.cls:hover{border-color:var(--cc)}
+.cls .nm{font:400 clamp(30px,5vw,42px)/1 'Lilita One',sans-serif;color:var(--cc);text-transform:uppercase;letter-spacing:.03em}
+.cls .emo{display:flex;gap:6px}.cls .emo img{width:60px;height:60px}
+.cls .meta{color:var(--mute);font-size:.8em}
+/* add box */
+.add{background:var(--card);border:3px dashed var(--cc);border-radius:20px;padding:16px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.add label{display:flex;flex-direction:column;font-size:.7em;font-weight:600;color:var(--mute);gap:4px;flex:1 1 200px}
+.add label.d{flex:0 1 190px}
+.add input{border:2px solid var(--line);border-radius:14px;padding:8px 14px;min-height:50px;background:var(--bg);font-size:max(16px,1.3em);color:var(--ink);font-weight:600}
+.add input[type=date]{font-size:max(16px,1em)}
+.btn{background:var(--cc);color:#fff;border:0;border-radius:14px;padding:8px 22px;min-height:50px;font-weight:700}
+.btn.lite{background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:600;min-height:44px;font-size:.75em}
+.btn.on{background:var(--sun);color:#1d2a2a;border-color:var(--sun)}
+.msg{font-size:.75em;font-weight:600;color:var(--mute);flex-basis:100%;margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.bar .n{font-weight:700;margin-right:auto}
+/* words by class date */
+.day{margin:22px 0 8px;display:flex;align-items:center;gap:10px;font:400 1.3em/1 'Lilita One',sans-serif;color:var(--cc);letter-spacing:.03em}
+.day::after{content:"";flex:1;height:4px;border-radius:2px;background:var(--sun)}
+.day small{font:600 .55em Lexend,sans-serif;color:var(--mute);letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+/* flashcard: English on the front, Catalan on the back */
+.fc{position:relative;perspective:900px;min-height:130px;cursor:pointer}
+.fc .in{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px 16px;font-weight:700;font-size:1.15em;line-height:1.25;overflow-wrap:anywhere}
+.fc .fr{background:var(--card);border:3px solid var(--cc);color:var(--ink)}
+.fc .bk{background:var(--cc);color:#fff;transform:rotateY(180deg)}
+.fc .bk::before{content:"CA";position:absolute;top:8px;left:12px;font-size:.5em;opacity:.75}
+.fc .ed{position:absolute;top:6px;right:6px;z-index:2;display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.fc:hover .ed,.fc:focus-within .ed{opacity:1}
+.fc .ed button{width:34px;height:34px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:.6em;line-height:1}
+.fc.flip .ed{display:none}
+.empty{color:var(--mute)}
+.credit{color:var(--mute);font-size:.65em;text-align:center;margin-top:30px}.credit a{color:inherit}
+@media (prefers-reduced-motion:reduce){.fc .in{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><h1><a href="#">English <b>classes</b></a></h1>
+  <span class="zgrp"><span class="zl">Zoom</span><button id="zm" aria-label="Smaller">−</button><button id="zp" aria-label="Bigger">+</button></span></div>
+ <nav id="nav"></nav>
+</div></header>
+<main><div class="wrap" id="page"></div></main>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script>
+'use strict';
+/* The classes. Only first names here: this repository is public. */
+const CLASSES=[
+ {id:'milo',name:'Milo',color:'#e2553f',img:['1F4DA','1F680']},
+ {id:'bruno-arnau',name:'Bruno & Arnau',color:'#3a6fd8',img:['1F4AC','1F30D']}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=c=>`<img src="https://cdn.jsdelivr.net/npm/openmoji@15.1.0/color/svg/${c}.svg" alt="">`;
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){alert('Could not save on this computer.')}}};
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+/* ---------- vocabulary bank: saved in this browser (localStorage), one list per class ---------- */
+const KEY=id=>'vocab/'+id;
+const words=id=>{try{return JSON.parse(ls.get(KEY(id),'[]'))}catch(e){return []}};
+const save=(id,w)=>ls.set(KEY(id),JSON.stringify(w));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function home(){return `<h2 class="ptitle" style="color:var(--teal)">My classes</h2><p class="pdate">${fmtDate(today())}</p><div class="classes">${CLASSES.map(c=>{const w=words(c.id),last=w.map(x=>x.d).sort().pop();
+ return `<a class="cls" href="#${c.id}" style="--cc:${c.color}"><span class="emo">${c.img.map(img).join('')}</span><span class="nm">${esc(c.name)}</span><span class="meta"><b>${w.length}</b> word${w.length===1?'':'s'} in the vocabulary bank</span>${last?`<span class="meta">Last class: ${fmtDate(last)}</span>`:''}</a>`}).join('')}</div>`}
+
+let flipAll=false,lastDate=null;
+function classPage(c){const w=words(c.id),days=[...new Set(w.map(x=>x.d))].sort().reverse();
+ return `<h2 class="ptitle">${esc(c.name)}</h2><p class="pdate">Vocabulary bank · click a card to turn it over</p>
+ <form class="add" id="add"><label class="d">Class date<input type="date" id="fd" value="${esc(lastDate||today())}" required></label>
+ <label>English<input id="fen" autocomplete="off" required placeholder="e.g. to try on"></label>
+ <label>Català<input id="fca" autocomplete="off" lang="ca" placeholder="p. ex. emprovar-se"></label>
+ <button class="btn" type="submit">Add</button><p class="msg" id="msg">Press Enter to add. The words are saved on this computer: make a backup now and then.</p></form>
+ <div class="bar"><span class="n">${w.length} word${w.length===1?'':'s'}</span>
+ <button class="btn lite ${flipAll?'on':''}" id="flipall">${flipAll?'Show English':'Show Català'}</button>
+ <button class="btn lite" id="exp">Download backup</button><button class="btn lite" id="imp">Import backup</button></div>
+ ${days.length?days.map(d=>{const dw=w.filter(x=>x.d===d);return `<h3 class="day">${fmtDate(d)} <small>${dw.length} word${dw.length===1?'':'s'}</small></h3><div class="grid">${dw.map(x=>`<div class="fc ${flipAll?'flip':''}" data-id="${esc(x.id)}" tabindex="0" role="button" aria-label="${esc(x.en)}"><div class="ed"><button data-edit="${esc(x.id)}" aria-label="Edit">✎</button><button data-del="${esc(x.id)}" aria-label="Delete">✕</button></div><div class="in"><div class="face fr">${esc(x.en)}</div><div class="face bk">${esc(x.ca||'—')}</div></div></div>`).join('')}</div>`}).join(''):'<p class="empty">No words yet. Add the first one above.</p>'}`}
+
+const route=()=>CLASSES.find(x=>x.id===decodeURIComponent(location.hash.slice(1)));
+function render(){const c=route();
+ $('#nav').innerHTML=`<a href="#" class="${c?'':'on'}">Home</a>`+CLASSES.map(x=>`<a href="#${x.id}" class="${x===c?'on':''}">${esc(x.name)}</a>`).join('');
+ document.body.style.setProperty('--cc',c?c.color:'#0e6e73');document.title=c?c.name+' · Vocabulary':'English classes';
+ $('#page').innerHTML=(c?classPage(c):home())+`<p class="credit">Illustrations: <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> (CC BY-SA 4.0)</p>`;
+ if(c){const f=$('#add');f.onsubmit=e=>{e.preventDefault();const en=$('#fen').value.trim(),ca=$('#fca').value.trim(),d=$('#fd').value||today();if(!en)return;
+  const w=words(c.id);if(w.some(x=>x.d===d&&x.en.toLowerCase()===en.toLowerCase())){$('#msg').textContent=`“${en}” is already in this class.`;return}
+  w.push({id:uid(),d,en,ca,t:Date.now()});save(c.id,w);lastDate=d;render();$('#fen').focus();$('#msg').textContent=`Added: ${en}`}}}
+addEventListener('hashchange',()=>{flipAll=false;render();scrollTo(0,0)});
+
+document.addEventListener('click',e=>{const t=e.target,c=route();
+ const ed=t.closest('[data-edit]'),dl=t.closest('[data-del]');
+ if(c&&ed){const w=words(c.id),x=w.find(y=>y.id===ed.dataset.edit);if(!x)return;const en=prompt('English',x.en);if(en===null)return;const ca=prompt('Català',x.ca||'');if(ca===null)return;x.en=en.trim()||x.en;x.ca=ca.trim();save(c.id,w);render();return}
+ if(c&&dl){const w=words(c.id),x=w.find(y=>y.id===dl.dataset.del);if(x&&confirm(`Delete “${x.en}”?`)){save(c.id,w.filter(y=>y!==x));render()}return}
+ const fc=t.closest('.fc');if(fc){fc.classList.toggle('flip');return}
+ if(t.id==='flipall'){flipAll=!flipAll;render();return}
+ if(t.id==='exp'){const all={};CLASSES.forEach(x=>all[x.id]=words(x.id));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(all,null,1)],{type:'application/json'}));a.download='vocabulary-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
+ if(t.id==='imp'){$('#file').click();return}});
+document.addEventListener('keydown',e=>{const fc=e.target.closest&&e.target.closest('.fc');if(fc&&(e.key==='Enter'||e.key===' ')&&e.target===fc){e.preventDefault();fc.classList.toggle('flip')}});
+/* import: adds the words of a backup that are not here yet (nothing is deleted) */
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let data;try{data=JSON.parse(await f.text())}catch(_){alert('This file is not a vocabulary backup.');return}
+ let n=0;CLASSES.forEach(c=>{const inc=Array.isArray(data[c.id])?data[c.id]:[];if(!inc.length)return;const w=words(c.id),ids=new Set(w.map(x=>x.id));
+  inc.forEach(x=>{if(x&&x.id&&x.en&&x.d&&!ids.has(x.id)){w.push({id:String(x.id),d:String(x.d),en:String(x.en),ca:String(x.ca||''),t:+x.t||Date.now()});n++}});save(c.id,w)});
+ alert(n+' word'+(n===1?'':'s')+' imported.');render()};
+let fs=+ls.get('fs','20');const setFs=()=>document.documentElement.style.setProperty('--fs',fs+'px');setFs();
+$('#zm').onclick=()=>{fs=Math.max(14,fs-2);ls.set('fs',fs);setFs()};$('#zp').onclick=()=>{fs=Math.min(34,fs+2);ls.set('fs',fs);setFs()};
+render();
+</script>
+</body>
+</html>
